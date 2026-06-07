@@ -1,0 +1,263 @@
+[
+  {
+    "nombre_biomarcador": "Alanina",
+    "unidad": "U/L",
+    "rango": {
+      "min": 7,
+      "max": 55
+    },
+    "biomarcadores_relacionados": [
+      "Aspartato aminotransferasa (AST)",
+      "Bilirrubina",
+      "Fosfatasa alcalina"
+    ],
+    "descripcion": "Alanina Aminotransferasa (ALT), enzima clave en el metabolismo de aminoácidos y salud hepática.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles bajos son comunes y generalmente no tienen significancia clínica."
+      },
+      "alto": {
+        "condicion": "Anemia por deficiencia de hierro / Daño Hepático",
+        "icd10": "D50",
+        "mensaje": "Asociación positiva con anemia. Puede reflejar catabolismo muscular o estrés metabólico."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Albumina",
+    "unidad": "g/dL",
+    "rango": {
+      "min": 3.4,
+      "max": 5.4
+    },
+    "biomarcadores_relacionados": [
+      "Globulina",
+      "Proteína C reactiva",
+      "Colesterol total",
+      "Triglicéridos"
+    ],
+    "descripcion": "Proteína plasmática principal para mantener la presión oncótica y transportar hormonas.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": "Anemia por deficiencia de hierro / Malnutrición",
+        "icd10": "D50",
+        "mensaje": "Asociación negativa fuerte con anemia. Puede indicar inflamación crónica o deficiencia proteica."
+      },
+      "alto": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles altos generalmente indican deshidratación severa y no una patología crónica específica."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Colesterol bueno HDL",
+    "unidad": "mg/dL",
+    "rango": {
+      "min": 40,
+      "max": 60
+    },
+    "biomarcadores_relacionados": [
+      "Colesterol total",
+      "Colesterol malo LDL",
+      "Triglicéridos"
+    ],
+    "descripcion": "Colesterol de alta densidad, conocido por su papel protector en la eliminación de grasas.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": "Hipercolesterolemia pura",
+        "icd10": "E78.0",
+        "mensaje": "Asociación negativa. La falta de este protector aumenta significativamente el riesgo cardiovascular."
+      },
+      "alto": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles altos se consideran cardioprotectores ('Colesterol bueno')."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Colesterol malo LDL",
+    "unidad": "mg/dL",
+    "rango": {
+      "min": 0,
+      "max": 100
+    },
+    "biomarcadores_relacionados": [
+      "Colesterol total",
+      "Colesterol bueno HDL",
+      "Triglicéridos"
+    ],
+    "descripcion": "Colesterol de baja densidad, principal transportador de colesterol a las células.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles bajos son óptimos para la prevención de eventos cardiovasculares."
+      },
+      "alto": {
+        "condicion": "Hipercolesterolemia pura",
+        "icd10": "E78.0",
+        "mensaje": "Principal componente aterogénico. Asociación directa con obstrucción arterial."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Colesterol total",
+    "unidad": "mg/dL",
+    "rango": {
+      "min": 125,
+      "max": 200
+    },
+    "biomarcadores_relacionados": [
+      "Colesterol bueno HDL",
+      "Colesterol malo LDL",
+      "Triglicéridos"
+    ],
+    "descripcion": "Suma de las fracciones de colesterol circulante en el torrente sanguíneo.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles bajos pueden deberse a malabsorción, hipertiroidismo o desnutrición."
+      },
+      "alto": {
+        "condicion": "Hipercolesterolemia pura",
+        "icd10": "E78.0",
+        "mensaje": "Factor de riesgo mayor para aterosclerosis y enfermedades coronarias."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Glucosa",
+    "unidad": "mg/dL",
+    "rango": {
+      "min": 70,
+      "max": 100
+    },
+    "biomarcadores_relacionados": [
+      "Insulina",
+      "Hemoglobina A1c",
+      "Lactato"
+    ],
+    "descripcion": "Principal fuente de energía celular y marcador central del metabolismo de carbohidratos.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": "Hipoglucemia",
+        "icd10": "E16.2",
+        "mensaje": "Niveles bajos pueden indicar exceso de insulina, ayuno prolongado o insuficiencia adrenal."
+      },
+      "alto": {
+        "condicion": "Diabetes Mellitus tipo 2",
+        "icd10": "E11.9",
+        "mensaje": "Marcador clave de hiperglucemia crónica y resistencia a la insulina."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Glycoproteína acetilada (GlycA)",
+    "unidad": "mmol/L",
+    "rango": {
+      "min": 0.3,
+      "max": 0.5
+    },
+    "biomarcadores_relacionados": [
+      "Proteína C reactiva",
+      "Globulina",
+      "Albumina"
+    ],
+    "descripcion": "Marcador de resonancia magnética (GlycA) que refleja el estado inflamatorio crónico.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Representa un perfil metabólico con baja carga inflamatoria."
+      },
+      "alto": {
+        "condicion": "Inflamación Crónica / Autoinmunidad",
+        "icd10": "R77.8",
+        "mensaje": "Asociación positiva con anticuerpos antinucleares y procesos inflamatorios persistentes."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Lactato",
+    "unidad": "mmol/L",
+    "rango": {
+      "min": 0.5,
+      "max": 2.2
+    },
+    "biomarcadores_relacionados": [
+      "Glucosa",
+      "Insulina",
+      "Hemoglobina A1c"
+    ],
+    "descripcion": "Subproducto del metabolismo anaeróbico de la glucosa.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles bajos indican una oxigenación celular y metabolismo energético eficientes."
+      },
+      "alto": {
+        "condicion": "Diabetes Mellitus tipo 2 / Acidosis",
+        "icd10": "E11.9",
+        "mensaje": "Asociación positiva con diabetes. Puede reflejar hipoxia tisular o disfunción mitocondrial."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Proteína C reactiva",
+    "unidad": "mg/L",
+    "rango": {
+      "min": 0,
+      "max": 3
+    },
+    "biomarcadores_relacionados": [
+      "Globulina",
+      "Albumina",
+      "Glycoproteína acetilada (GlycA)"
+    ],
+    "descripcion": "Proteína C reactiva (PCR), marcador inespecífico de inflamación sistémica y riesgo cardiovascular.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles bajos indican un estado inflamatorio sistémico mínimo o nulo."
+      },
+      "alto": {
+        "condicion": "Hipertensión esencial / Inflamación",
+        "icd10": "I10",
+        "mensaje": "Asociación positiva con hipertensión arterial. Refleja inflamación vascular sistémica."
+      }
+    }
+  },
+  {
+    "nombre_biomarcador": "Triglicéridos",
+    "unidad": "mg/dL",
+    "rango": {
+      "min": 0,
+      "max": 150
+    },
+    "biomarcadores_relacionados": [
+      "Colesterol total",
+      "Colesterol malo LDL",
+      "Glycoproteína acetilada (GlycA)"
+    ],
+    "descripcion": "Grasas almacenadas para energía; niveles altos afectan la viscosidad sanguínea.",
+    "interpretacion": {
+      "bajo": {
+        "condicion": null,
+        "icd10": null,
+        "mensaje": "Niveles muy bajos son raros; pueden indicar dieta extremadamente baja en grasas."
+      },
+      "alto": {
+        "condicion": "Hipercolesterolemia pura / Hipertrigliceridemia",
+        "icd10": "E78.0",
+        "mensaje": "Asociación positiva significativa. Contribuye al riesgo de pancreatitis y enfermedad cardiovascular."
+      }
+    }
+  }
+]
