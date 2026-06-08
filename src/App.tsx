@@ -1,6 +1,6 @@
 import { useState } from "react";
-import casosJson from "./datos/pipeline_output.json";
-import catalogoJson from "./datos/biomarker_catalog.json";
+import casosJson from "./fixtures/pipeline_output.json";
+import catalogoJson from "./fixtures/biomarker_catalog.json";
 
 type Nivel = "bajo" | "normal" | "alto";
 
