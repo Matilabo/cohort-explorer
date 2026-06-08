@@ -1,41 +1,54 @@
 import { useState } from "react";
-import casos from "./datos/pipeline_output.json";
-import catalogo from "./datos/biomarker_catalog.json";
+import casosJson from "./datos/pipeline_output.json";
+import catalogoJson from "./datos/biomarker_catalog.json";
 
-// Lista de proyectos que aparecen en los datos.
-const proyectos = [];
-for (const caso of casos) {
-  if (!proyectos.includes(caso.project_id)) {
-    proyectos.push(caso.project_id);
-  }
+type Nivel = "bajo" | "normal" | "alto";
+
+interface Lectura {
+  nombre_biomarcador: string;
+  valor_biomarcador: number;
+  nivel_biomarcador: Nivel;
 }
 
-// Busca la lectura de un biomarcador dentro de un caso.
-function buscarLectura(caso, nombre) {
+interface Caso {
+  case_id: string;
+  submitter_id: string;
+  project_id: string;
+  biomarcadores: Lectura[];
+  report: string;
+  context_used: string;
+}
+
+interface Definicion {
+  nombre_biomarcador: string;
+  unidad: string;
+  rango: { min: number; max: number };
+}
+
+const casos = casosJson as Caso[];
+const catalogo = catalogoJson as Definicion[];
+
+const proyectos = [...new Set(casos.map((c) => c.project_id))];
+
+function buscarLectura(caso: Caso, nombre: string): Lectura | undefined {
   return caso.biomarcadores.find((b) => b.nombre_biomarcador === nombre);
 }
 
 export default function App() {
   const [biomarcador, setBiomarcador] = useState("Proteína C reactiva");
-  const [nivel, setNivel] = useState("alto");
+  const [nivel, setNivel] = useState<Nivel>("alto");
   const [proyecto, setProyecto] = useState("todos");
-  const [casoAbierto, setCasoAbierto] = useState(null);
+  const [casoAbierto, setCasoAbierto] = useState<Caso | null>(null);
 
   // Un solo criterio: un biomarcador con un nivel. Sin AND ni OR.
   const encontrados = casos.filter((caso) => {
-    if (proyecto !== "todos" && caso.project_id !== proyecto) {
-      return false;
-    }
+    if (proyecto !== "todos" && caso.project_id !== proyecto) return false;
     const lectura = buscarLectura(caso, biomarcador);
     return lectura !== undefined && lectura.nivel_biomarcador === nivel;
   });
 
-  // Promedio del biomarcador elegido dentro del grupo.
-  let suma = 0;
-  for (const caso of encontrados) {
-    suma = suma + buscarLectura(caso, biomarcador).valor_biomarcador;
-  }
-  const promedio = encontrados.length > 0 ? suma / encontrados.length : 0;
+  const valores = encontrados.map((c) => buscarLectura(c, biomarcador)?.valor_biomarcador ?? 0);
+  const promedio = valores.length > 0 ? valores.reduce((a, b) => a + b, 0) / valores.length : 0;
 
   const definicion = catalogo.find((b) => b.nombre_biomarcador === biomarcador);
 
@@ -58,7 +71,7 @@ export default function App() {
 
         <label>
           Nivel:
-          <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
+          <select value={nivel} onChange={(e) => setNivel(e.target.value as Nivel)}>
             <option value="bajo">bajo</option>
             <option value="normal">normal</option>
             <option value="alto">alto</option>
@@ -80,7 +93,7 @@ export default function App() {
 
       <p>
         Casos encontrados: <b>{encontrados.length}</b>
-        {encontrados.length > 0 ? (
+        {encontrados.length > 0 && definicion ? (
           <span>
             {" · "}promedio de {biomarcador}: {promedio.toFixed(2)} {definicion.unidad} (rango normal{" "}
             {definicion.rango.min} a {definicion.rango.max})
@@ -102,9 +115,11 @@ export default function App() {
             <tr key={caso.case_id}>
               <td>{caso.submitter_id}</td>
               <td>{caso.project_id}</td>
-              <td>{buscarLectura(caso, biomarcador).valor_biomarcador}</td>
+              <td>{buscarLectura(caso, biomarcador)?.valor_biomarcador}</td>
               <td>
-                <button onClick={() => setCasoAbierto(caso)}>ver</button>
+                <button type="button" onClick={() => setCasoAbierto(caso)}>
+                  ver
+                </button>
               </td>
             </tr>
           ))}
@@ -116,7 +131,9 @@ export default function App() {
       {casoAbierto !== null ? (
         <div>
           <h2>Reporte de {casoAbierto.submitter_id}</h2>
-          <button onClick={() => setCasoAbierto(null)}>cerrar</button>
+          <button type="button" onClick={() => setCasoAbierto(null)}>
+            cerrar
+          </button>
           <pre>{casoAbierto.report}</pre>
         </div>
       ) : null}
