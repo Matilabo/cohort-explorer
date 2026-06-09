@@ -1,0 +1,47 @@
+/**
+ * Tipos del dominio. Reflejan, sin renombrar, el formato que produce el
+ * pipeline BioRAG (data/source/data.json y el payload de generar_reporte).
+ * Todo lo que el frontend sabe del dominio pasa por aquí.
+ */
+
+/** Entrada del catálogo de biomarcadores (un objeto de data.json / metadata.json). */
+export interface BiomarkerDefinition {
+  nombre_biomarcador: string;
+  unidad: string;
+  rango: { min: number; max: number };
+  biomarcadores_relacionados: string[];
+  descripcion: string;
+  interpretacion: {
+    bajo: Interpretacion;
+    alto: Interpretacion;
+  };
+}
+
+export interface Interpretacion {
+  condicion: string | null;
+  icd10: string | null;
+  mensaje: string;
+}
+
+/** Nivel tal como lo emite el pipeline (`nivel_biomarcador`). */
+export type Nivel = "bajo" | "normal" | "alto";
+
+/** Una lectura de un paciente, idéntica al item que recibe generar_reporte. */
+export interface LecturaPipeline {
+  nombre_biomarcador: string;
+  valor_biomarcador: number;
+  nivel_biomarcador: Nivel;
+}
+
+/**
+ * Registro por caso en la salida del pipeline. `report` y `context_used` son
+ * exactamente las claves que devuelve RAGSystem.generar_reporte.
+ */
+export interface CasoPipeline {
+  case_id: string;
+  submitter_id: string;
+  project_id: string;
+  biomarcadores: LecturaPipeline[];
+  report: string;
+  context_used: string;
+}

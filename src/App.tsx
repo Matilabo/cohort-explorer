@@ -2,35 +2,14 @@ import { useState } from "react";
 import casosJson from "./fixtures/pipeline_output.json";
 import catalogoJson from "./fixtures/biomarker_catalog.json";
 
-type Nivel = "bajo" | "normal" | "alto";
+import type { BiomarkerDefinition, CasoPipeline, LecturaPipeline, Nivel } from "./domain/types";
 
-interface Lectura {
-  nombre_biomarcador: string;
-  valor_biomarcador: number;
-  nivel_biomarcador: Nivel;
-}
-
-interface Caso {
-  case_id: string;
-  submitter_id: string;
-  project_id: string;
-  biomarcadores: Lectura[];
-  report: string;
-  context_used: string;
-}
-
-interface Definicion {
-  nombre_biomarcador: string;
-  unidad: string;
-  rango: { min: number; max: number };
-}
-
-const casos = casosJson as Caso[];
-const catalogo = catalogoJson as Definicion[];
+const casos = casosJson as CasoPipeline[];
+const catalogo = catalogoJson as BiomarkerDefinition[];
 
 const proyectos = [...new Set(casos.map((c) => c.project_id))];
 
-function buscarLectura(caso: Caso, nombre: string): Lectura | undefined {
+function buscarLectura(caso: CasoPipeline, nombre: string): LecturaPipeline | undefined {
   return caso.biomarcadores.find((b) => b.nombre_biomarcador === nombre);
 }
 
@@ -38,7 +17,7 @@ export default function App() {
   const [biomarcador, setBiomarcador] = useState("Proteína C reactiva");
   const [nivel, setNivel] = useState<Nivel>("alto");
   const [proyecto, setProyecto] = useState("todos");
-  const [casoAbierto, setCasoAbierto] = useState<Caso | null>(null);
+  const [casoAbierto, setCasoAbierto] = useState<CasoPipeline | null>(null);
 
   // Un solo criterio: un biomarcador con un nivel. Sin AND ni OR.
   const encontrados = casos.filter((caso) => {
