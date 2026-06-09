@@ -45,3 +45,44 @@ export interface CasoPipeline {
   report: string;
   context_used: string;
 }
+
+/* ---------- Criterios de cohorte ---------- */
+
+export type Logica = "AND" | "OR";
+
+export type OperadorNumerico = "gt" | "gte" | "lt" | "lte" | "eq" | "between";
+
+export type Criterio =
+  | {
+      kind: "nivel";
+      id: string;
+      biomarcador: string;
+      nivel: Nivel;
+    }
+  | {
+      kind: "valor";
+      id: string;
+      biomarcador: string;
+      operador: OperadorNumerico;
+      valor: number;
+      /** Solo para `between`: cota superior inclusiva. */
+      valorMax?: number;
+    }
+  | {
+      kind: "presente";
+      id: string;
+      biomarcador: string;
+    };
+
+export interface GrupoCriterios {
+  id: string;
+  logica: Logica;
+  criterios: Criterio[];
+  grupos: GrupoCriterios[];
+}
+
+/** Definición completa de una cohorte: proyectos del GDC + árbol de criterios. */
+export interface DefinicionCohorte {
+  proyectos: string[];
+  raiz: GrupoCriterios;
+}
