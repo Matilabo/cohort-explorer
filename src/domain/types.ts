@@ -86,3 +86,22 @@ export interface DefinicionCohorte {
   proyectos: string[];
   raiz: GrupoCriterios;
 }
+
+/* ---------- Resultados ---------- */
+
+export interface ResumenBiomarcador {
+  biomarcador: string;
+  unidad: string;
+  rangoRef: { min: number; max: number };
+  n: number;
+  media: number | null;
+  mediana: number | null;
+  desvio: number | null;
+  p25: number | null;
+  p75: number | null;
+  min: number | null;
+  max: number | null;
+  pctBajo: number;
+  pctNormal: number;
+  pctAlto: number;
+}

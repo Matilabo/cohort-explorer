@@ -1,0 +1,111 @@
+import type {
+  BiomarkerDefinition,
+  CasoPipeline,
+  Nivel,
+  ResumenBiomarcador,
+} from "./types";
+
+/**
+ * Estadística descriptiva pura sobre la salida del pipeline.
+ * Sin dependencias: se puede probar y reusar en cualquier capa.
+ */
+
+export function media(xs: readonly number[]): number | null {
+  if (xs.length === 0) return null;
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+/**
+ * Cuantil con interpolación lineal (método R-7, el mismo que numpy por
+ * defecto), para que los números coincidan con lo que un investigador
+ * obtendría en pandas.
+ */
+export function cuantil(xs: readonly number[], q: number): number | null {
+  if (xs.length === 0) return null;
+  if (q < 0 || q > 1) throw new RangeError("q debe estar en [0, 1]");
+  const ordenados = [...xs].sort((a, b) => a - b);
+  const pos = (ordenados.length - 1) * q;
+  const base = Math.floor(pos);
+  const resto = pos - base;
+  const inferior = ordenados[base];
+  const superior = ordenados[base + 1];
+  if (inferior === undefined) return null;
+  if (superior === undefined || resto === 0) return inferior;
+  return inferior + resto * (superior - inferior);
+}
+
+export function mediana(xs: readonly number[]): number | null {
+  return cuantil(xs, 0.5);
+}
+
+/** Desvío estándar muestral (n − 1). Con n < 2 no está definido. */
+export function desvioMuestral(xs: readonly number[]): number | null {
+  if (xs.length < 2) return null;
+  const m = media(xs);
+  if (m === null) return null;
+  const suma = xs.reduce((acc, x) => acc + (x - m) ** 2, 0);
+  return Math.sqrt(suma / (xs.length - 1));
+}
+
+/**
+ * Clasifica un valor según el rango de referencia del catálogo. Replica la
+ * regla que el formulario del pipeline aplica en el cliente (rules_json).
+ */
+export function clasificarNivel(
+  valor: number,
+  rango: { min: number; max: number },
+): Nivel {
+  if (valor < rango.min) return "bajo";
+  if (valor > rango.max) return "alto";
+  return "normal";
+}
+
+function porcentaje(parte: number, total: number): number {
+  return total === 0 ? 0 : (parte / total) * 100;
+}
+
+export function resumirBiomarcador(
+  casos: readonly CasoPipeline[],
+  def: BiomarkerDefinition,
+): ResumenBiomarcador {
+  const valores: number[] = [];
+  let bajo = 0;
+  let normal = 0;
+  let alto = 0;
+
+  for (const caso of casos) {
+    const lectura = caso.biomarcadores.find(
+      (b) => b.nombre_biomarcador === def.nombre_biomarcador,
+    );
+    if (!lectura) continue;
+    valores.push(lectura.valor_biomarcador);
+    if (lectura.nivel_biomarcador === "bajo") bajo += 1;
+    else if (lectura.nivel_biomarcador === "alto") alto += 1;
+    else normal += 1;
+  }
+
+  const n = valores.length;
+  return {
+    biomarcador: def.nombre_biomarcador,
+    unidad: def.unidad,
+    rangoRef: def.rango,
+    n,
+    media: media(valores),
+    mediana: mediana(valores),
+    desvio: desvioMuestral(valores),
+    p25: cuantil(valores, 0.25),
+    p75: cuantil(valores, 0.75),
+    min: n ? Math.min(...valores) : null,
+    max: n ? Math.max(...valores) : null,
+    pctBajo: porcentaje(bajo, n),
+    pctNormal: porcentaje(normal, n),
+    pctAlto: porcentaje(alto, n),
+  };
+}
+
+export function resumirCohorte(
+  casos: readonly CasoPipeline[],
+  catalogo: readonly BiomarkerDefinition[],
+): ResumenBiomarcador[] {
+  return catalogo.map((def) => resumirBiomarcador(casos, def));
+}
