@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import {
+  evaluarCriterio,
+  evaluarDefinicion,
+  evaluarGrupo,
+  filtrarCasos,
+  grupoEstaVacio,
+} from "./criteria";
+import type { CasoPipeline, Criterio, DefinicionCohorte, GrupoCriterios } from "./types";
+
+// Casos mínimos con la forma exacta de la salida del pipeline.
+const caso = (
+  id: string,
+  project_id: string,
+  lecturas: Array<[string, number, "bajo" | "normal" | "alto"]>,
+): CasoPipeline => ({
+  case_id: id,
+  submitter_id: id,
+  project_id,
+  biomarcadores: lecturas.map(([n, v, l]) => ({
+    nombre_biomarcador: n,
+    valor_biomarcador: v,
+    nivel_biomarcador: l,
+  })),
+  report: "",
+  context_used: "",
+});
+
+const A = caso("a", "TCGA-BRCA", [["Glucosa", 180, "alto"], ["Proteína C reactiva", 5.2, "alto"]]);
+const B = caso("b", "TCGA-BRCA", [["Glucosa", 85, "normal"], ["Colesterol malo LDL", 190, "alto"]]);
+const C = caso("c", "TCGA-LUAD", [["Glucosa", 60, "bajo"], ["Albumina", 3.0, "bajo"]]);
+const CASOS = [A, B, C];
+
+const nivel = (b: string, n: "bajo" | "normal" | "alto"): Criterio => ({
+  kind: "nivel", id: `n-${b}-${n}`, biomarcador: b, nivel: n,
+});
+const valor = (b: string, operador: Extract<Criterio, { kind: "valor" }>["operador"], v: number, max?: number): Criterio => ({
+  kind: "valor", id: `v-${b}-${operador}`, biomarcador: b, operador, valor: v, valorMax: max,
+});
+const grupo = (logica: "AND" | "OR", criterios: Criterio[] = [], grupos: GrupoCriterios[] = [], id = "g"): GrupoCriterios => ({
+  id, logica, criterios, grupos,
+});
+
+describe("evaluarCriterio", () => {
+  it("compara nivel exacto", () => {
+    expect(evaluarCriterio(A, nivel("Glucosa", "alto"))).toBe(true);
+    expect(evaluarCriterio(B, nivel("Glucosa", "alto"))).toBe(false);
+  });
+
+  it("devuelve false si el biomarcador no fue medido en el caso", () => {
+    expect(evaluarCriterio(A, nivel("Albumina", "bajo"))).toBe(false);
+    expect(evaluarCriterio(A, { kind: "presente", id: "p", biomarcador: "Albumina" })).toBe(false);
+    expect(evaluarCriterio(C, { kind: "presente", id: "p", biomarcador: "Albumina" })).toBe(true);
+  });
+
+  it.each([
+    ["gt", 100, true], ["gt", 180, false],
+    ["gte", 180, true], ["lt", 200, true], ["lt", 180, false],
+    ["lte", 180, true], ["eq", 180, true], ["eq", 181, false],
+  ] as const)("operador %s %d → %s", (op, v, esperado) => {
+    expect(evaluarCriterio(A, valor("Glucosa", op, v))).toBe(esperado);
+  });
+
+  it("between es inclusivo en ambos extremos", () => {
+    expect(evaluarCriterio(A, valor("Glucosa", "between", 180, 200))).toBe(true);
+    expect(evaluarCriterio(A, valor("Glucosa", "between", 100, 180))).toBe(true);
+    expect(evaluarCriterio(A, valor("Glucosa", "between", 181, 200))).toBe(false);
+  });
+});
+
+describe("evaluarGrupo", () => {
+  it("un grupo vacío acepta todo (no filtra)", () => {
+    expect(grupoEstaVacio(grupo("AND"))).toBe(true);
+    expect(evaluarGrupo(A, grupo("AND"))).toBe(true);
+    expect(evaluarGrupo(A, grupo("OR"))).toBe(true);
+  });
+
+  it("AND exige todos los criterios", () => {
+    const g = grupo("AND", [nivel("Glucosa", "alto"), nivel("Proteína C reactiva", "alto")]);
+    expect(evaluarGrupo(A, g)).toBe(true);
+    expect(evaluarGrupo(B, g)).toBe(false);
+  });
+
+  it("OR acepta con uno", () => {
+    const g = grupo("OR", [nivel("Glucosa", "alto"), nivel("Colesterol malo LDL", "alto")]);
+    expect(filtrarCasos(CASOS, { proyectos: [], raiz: g }).map((c) => c.case_id)).toEqual(["a", "b"]);
+  });
+
+  it("anida grupos: AND(glucosa normal, OR(LDL alto, albúmina baja))", () => {
+    const g = grupo("AND", [nivel("Glucosa", "normal")], [
+      grupo("OR", [nivel("Colesterol malo LDL", "alto"), nivel("Albumina", "bajo")], [], "h"),
+    ]);
+    expect(filtrarCasos(CASOS, { proyectos: [], raiz: g }).map((c) => c.case_id)).toEqual(["b"]);
+  });
+
+  it("los subgrupos vacíos no afectan al resultado del padre", () => {
+    const g = grupo("AND", [nivel("Glucosa", "alto")], [grupo("OR", [], [], "vacio")]);
+    expect(evaluarGrupo(A, g)).toBe(true);
+    const gOr = grupo("OR", [nivel("Glucosa", "bajo")], [grupo("AND", [], [], "vacio")]);
+    expect(evaluarGrupo(A, gOr)).toBe(false);
+  });
+
+  it("la definición restringe por proyecto GDC antes de evaluar criterios", () => {
+    const def: DefinicionCohorte = { proyectos: ["TCGA-LUAD"], raiz: grupo("AND") };
+    expect(CASOS.filter((c) => evaluarDefinicion(c, def)).map((c) => c.case_id)).toEqual(["c"]);
+  });
+});
