@@ -145,6 +145,45 @@ export function claveDefinicion(def: DefinicionCohorte): string {
   });
 }
 
+/* ---------- Validación ---------- */
+
+export interface ErrorValidacion {
+  criterioId: string;
+  mensaje: string;
+}
+
+export function validarGrupo(
+  g: GrupoCriterios,
+  catalogo: ReadonlySet<string>,
+): ErrorValidacion[] {
+  const errores: ErrorValidacion[] = [];
+  for (const c of g.criterios) {
+    if (!catalogo.has(c.biomarcador)) {
+      errores.push({
+        criterioId: c.id,
+        mensaje: `"${c.biomarcador}" no está en el catálogo del pipeline.`,
+      });
+    }
+    if (c.kind === "valor") {
+      if (!Number.isFinite(c.valor)) {
+        errores.push({ criterioId: c.id, mensaje: "El valor debe ser numérico." });
+      }
+      if (c.operador === "between") {
+        if (c.valorMax === undefined || !Number.isFinite(c.valorMax)) {
+          errores.push({ criterioId: c.id, mensaje: "Falta la cota superior." });
+        } else if (c.valorMax < c.valor) {
+          errores.push({
+            criterioId: c.id,
+            mensaje: "La cota superior debe ser mayor o igual a la inferior.",
+          });
+        }
+      }
+    }
+  }
+  for (const h of g.grupos) errores.push(...validarGrupo(h, catalogo));
+  return errores;
+}
+
 /** FNV-1a de 32 bits, en base 36: id corto y estable para mostrar/comparar. */
 export function hashCadena(s: string): string {
   let h = 0x811c9dc5;

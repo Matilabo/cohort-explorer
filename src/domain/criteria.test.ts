@@ -6,6 +6,7 @@ import {
   evaluarGrupo,
   filtrarCasos,
   grupoEstaVacio,
+  validarGrupo,
 } from "./criteria";
 import type { CasoPipeline, Criterio, DefinicionCohorte, GrupoCriterios } from "./types";
 
@@ -129,5 +130,26 @@ describe("claveDefinicion", () => {
       .not.toBe(claveDefinicion({ proyectos: [], raiz: grupo("OR", base) }));
     expect(claveDefinicion({ proyectos: [], raiz: grupo("AND", [valor("Glucosa", "gte", 100)]) }))
       .not.toBe(claveDefinicion({ proyectos: [], raiz: grupo("AND", base) }));
+  });
+});
+
+describe("validarGrupo", () => {
+  const catalogo = new Set(["Glucosa"]);
+
+  it("marca biomarcadores fuera del catálogo", () => {
+    const errores = validarGrupo(grupo("AND", [nivel("Ferritina", "alto")]), catalogo);
+    expect(errores).toHaveLength(1);
+    expect(errores[0]?.criterioId).toBe("n-Ferritina-alto");
+  });
+
+  it("exige cota superior coherente en between", () => {
+    expect(validarGrupo(grupo("AND", [valor("Glucosa", "between", 100)]), catalogo)).toHaveLength(1);
+    expect(validarGrupo(grupo("AND", [valor("Glucosa", "between", 100, 50)]), catalogo)).toHaveLength(1);
+    expect(validarGrupo(grupo("AND", [valor("Glucosa", "between", 50, 100)]), catalogo)).toHaveLength(0);
+  });
+
+  it("valida recursivamente", () => {
+    const g = grupo("AND", [], [grupo("OR", [valor("Glucosa", "gt", Number.NaN)], [], "h")]);
+    expect(validarGrupo(g, catalogo)).toHaveLength(1);
   });
 });
