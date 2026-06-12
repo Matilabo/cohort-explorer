@@ -1,6 +1,7 @@
 import type {
   BiomarkerDefinition,
   CasoPipeline,
+  ConteoIcd10,
   Nivel,
   ResumenBiomarcador,
 } from "./types";
@@ -108,4 +109,37 @@ export function resumirCohorte(
   catalogo: readonly BiomarkerDefinition[],
 ): ResumenBiomarcador[] {
   return catalogo.map((def) => resumirBiomarcador(casos, def));
+}
+
+/**
+ * Cuenta cuántos casos de la cohorte caen en cada código ICD-10 del
+ * catálogo, según el nivel de cada lectura (alto → interpretacion.alto, etc.).
+ * Un caso con dos lecturas que apuntan al mismo código se cuenta una sola vez.
+ */
+export function contarIcd10(
+  casos: readonly CasoPipeline[],
+  catalogo: readonly BiomarkerDefinition[],
+): ConteoIcd10[] {
+  const porNombre = new Map(catalogo.map((d) => [d.nombre_biomarcador, d]));
+  const acumulado = new Map<string, { condicion: string; casos: Set<string> }>();
+
+  for (const caso of casos) {
+    for (const lectura of caso.biomarcadores) {
+      if (lectura.nivel_biomarcador === "normal") continue;
+      const def = porNombre.get(lectura.nombre_biomarcador);
+      if (!def) continue;
+      const interp = def.interpretacion[lectura.nivel_biomarcador];
+      if (!interp.icd10) continue;
+      const entrada = acumulado.get(interp.icd10) ?? {
+        condicion: interp.condicion ?? interp.icd10,
+        casos: new Set<string>(),
+      };
+      entrada.casos.add(caso.case_id);
+      acumulado.set(interp.icd10, entrada);
+    }
+  }
+
+  return [...acumulado.entries()]
+    .map(([codigo, { condicion, casos: ids }]) => ({ codigo, condicion, n: ids.size }))
+    .sort((a, b) => b.n - a.n || a.codigo.localeCompare(b.codigo));
 }

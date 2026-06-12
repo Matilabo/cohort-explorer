@@ -105,3 +105,9 @@ export interface ResumenBiomarcador {
   pctNormal: number;
   pctAlto: number;
 }
+
+export interface ConteoIcd10 {
+  codigo: string;
+  condicion: string;
+  n: number;
+}

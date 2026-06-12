@@ -6,6 +6,7 @@ import {
   media,
   mediana,
   resumirBiomarcador,
+  contarIcd10,
 } from "./stats";
 import type { BiomarkerDefinition, CasoPipeline } from "./types";
 
@@ -92,5 +93,19 @@ describe("resumirBiomarcador", () => {
     expect(r.n).toBe(0);
     expect(r.media).toBeNull();
     expect(r.pctAlto).toBe(0);
+  });
+});
+
+describe("contarIcd10", () => {
+  it("agrega por código y cuenta cada caso una sola vez", () => {
+    const casos = [
+      caso("a", [["Glucosa", 180, "alto"], ["Lactato", 3, "alto"]]), // E11.9 dos veces → 1 caso
+      caso("b", [["Glucosa", 60, "bajo"]]),                            // E16.2
+      caso("c", [["Glucosa", 85, "normal"], ["Lactato", 0.1, "bajo"]]), // normal + bajo sin código
+    ];
+    expect(contarIcd10(casos, [GLUCOSA, LACTATO])).toEqual([
+      { codigo: "E11.9", condicion: "Diabetes tipo 2", n: 1 },
+      { codigo: "E16.2", condicion: "Hipoglucemia", n: 1 },
+    ]);
   });
 });
