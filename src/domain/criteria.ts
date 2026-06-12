@@ -100,3 +100,57 @@ export function filtrarCasos(
 ): CasoPipeline[] {
   return casos.filter((c) => evaluarDefinicion(c, def));
 }
+
+/* ---------- Normalización y claves de caché ---------- */
+
+/**
+ * Forma canónica sin ids ni orden accidental. Dos definiciones equivalentes
+ * producen la misma cadena, así TanStack Query comparte la caché entre ellas
+ * (p. ej. una cohorte guardada y el borrador idéntico).
+ */
+export function normalizarGrupo(g: GrupoCriterios): unknown {
+  const criterios = g.criterios
+    .map((c) => {
+      switch (c.kind) {
+        case "nivel":
+          return { k: "n", b: c.biomarcador, v: c.nivel };
+        case "presente":
+          return { k: "p", b: c.biomarcador };
+        case "valor":
+          return {
+            k: "v",
+            b: c.biomarcador,
+            o: c.operador,
+            v: c.valor,
+            ...(c.operador === "between" ? { m: c.valorMax ?? c.valor } : {}),
+          };
+      }
+    })
+    .map((o) => JSON.stringify(o))
+    .sort();
+
+  const grupos = g.grupos
+    .filter((h) => !grupoEstaVacio(h))
+    .map(normalizarGrupo)
+    .map((o) => JSON.stringify(o))
+    .sort();
+
+  return { l: g.logica, c: criterios, g: grupos };
+}
+
+export function claveDefinicion(def: DefinicionCohorte): string {
+  return JSON.stringify({
+    p: [...def.proyectos].sort(),
+    r: normalizarGrupo(def.raiz),
+  });
+}
+
+/** FNV-1a de 32 bits, en base 36: id corto y estable para mostrar/comparar. */
+export function hashCadena(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36).padStart(7, "0");
+}

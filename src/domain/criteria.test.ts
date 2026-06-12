@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  claveDefinicion,
   evaluarCriterio,
   evaluarDefinicion,
   evaluarGrupo,
@@ -103,5 +104,30 @@ describe("evaluarGrupo", () => {
   it("la definición restringe por proyecto GDC antes de evaluar criterios", () => {
     const def: DefinicionCohorte = { proyectos: ["TCGA-LUAD"], raiz: grupo("AND") };
     expect(CASOS.filter((c) => evaluarDefinicion(c, def)).map((c) => c.case_id)).toEqual(["c"]);
+  });
+});
+
+describe("claveDefinicion", () => {
+  it("es independiente de ids y del orden de criterios/proyectos", () => {
+    const d1: DefinicionCohorte = {
+      proyectos: ["TCGA-BRCA", "TCGA-LUAD"],
+      raiz: grupo("AND", [nivel("Glucosa", "alto"), nivel("Albumina", "bajo")], [], "x"),
+    };
+    const d2: DefinicionCohorte = {
+      proyectos: ["TCGA-LUAD", "TCGA-BRCA"],
+      raiz: grupo("AND", [
+        { ...nivel("Albumina", "bajo"), id: "otro" },
+        { ...nivel("Glucosa", "alto"), id: "otro2" },
+      ], [grupo("OR", [], [], "vacio")], "y"),
+    };
+    expect(claveDefinicion(d1)).toBe(claveDefinicion(d2));
+  });
+
+  it("distingue AND de OR y operadores distintos", () => {
+    const base = [valor("Glucosa", "gt", 100)];
+    expect(claveDefinicion({ proyectos: [], raiz: grupo("AND", base) }))
+      .not.toBe(claveDefinicion({ proyectos: [], raiz: grupo("OR", base) }));
+    expect(claveDefinicion({ proyectos: [], raiz: grupo("AND", [valor("Glucosa", "gte", 100)]) }))
+      .not.toBe(claveDefinicion({ proyectos: [], raiz: grupo("AND", base) }));
   });
 });
