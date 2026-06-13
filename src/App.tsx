@@ -1,8 +1,8 @@
 import { useState } from "react";
-import casosJson from "./fixtures/pipeline_output.json";
-import catalogoJson from "./fixtures/biomarker_catalog.json";
+import casosJson from "@/fixtures/pipeline_output.json";
+import catalogoJson from "@/fixtures/biomarker_catalog.json";
 
-import type { BiomarkerDefinition, CasoPipeline, LecturaPipeline, Nivel } from "./domain/types";
+import type { BiomarkerDefinition, CasoPipeline, LecturaPipeline, Nivel } from "@/domain/types";
 
 const casos = casosJson as CasoPipeline[];
 const catalogo = catalogoJson as BiomarkerDefinition[];
