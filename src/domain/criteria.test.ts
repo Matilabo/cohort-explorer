@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  actualizarGrupo,
   claveDefinicion,
+  contarCriterios,
+  describirGrupo,
+  eliminarGrupo,
   evaluarCriterio,
   evaluarDefinicion,
   evaluarGrupo,
@@ -151,5 +155,34 @@ describe("validarGrupo", () => {
   it("valida recursivamente", () => {
     const g = grupo("AND", [], [grupo("OR", [valor("Glucosa", "gt", Number.NaN)], [], "h")]);
     expect(validarGrupo(g, catalogo)).toHaveLength(1);
+  });
+});
+
+describe("edición inmutable del árbol", () => {
+  const raiz = grupo("AND", [nivel("Glucosa", "alto")], [grupo("OR", [], [grupo("AND", [], [], "nieto")], "hijo")]);
+
+  it("actualizarGrupo modifica solo el nodo indicado y no muta el original", () => {
+    const nuevo = actualizarGrupo(raiz, "nieto", (g) => ({ ...g, criterios: [nivel("Albumina", "bajo")] }));
+    expect(contarCriterios(nuevo)).toBe(2);
+    expect(contarCriterios(raiz)).toBe(1);
+    expect(nuevo).not.toBe(raiz);
+    expect(nuevo.grupos[0]?.grupos[0]?.criterios).toHaveLength(1);
+  });
+
+  it("eliminarGrupo quita un subárbol", () => {
+    const nuevo = eliminarGrupo(raiz, "hijo");
+    expect(nuevo.grupos).toHaveLength(0);
+    expect(raiz.grupos).toHaveLength(1);
+  });
+});
+
+describe("describirGrupo", () => {
+  it("produce una frase legible con paréntesis para subgrupos", () => {
+    const g = grupo("AND", [nivel("Glucosa", "alto")], [
+      grupo("OR", [valor("Colesterol malo LDL", "gt", 160), valor("Triglicéridos", "between", 150, 200)], [], "h"),
+    ]);
+    expect(describirGrupo(g)).toBe(
+      "Glucosa alto y (Colesterol malo LDL > 160 o Triglicéridos entre 150 y 200)",
+    );
   });
 });

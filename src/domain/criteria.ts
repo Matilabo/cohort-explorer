@@ -5,6 +5,7 @@ import type {
   GrupoCriterios,
   LecturaPipeline,
   Logica,
+  OperadorNumerico,
 } from "./types";
 
 /**
@@ -182,6 +183,70 @@ export function validarGrupo(
   }
   for (const h of g.grupos) errores.push(...validarGrupo(h, catalogo));
   return errores;
+}
+
+/* ---------- Descripción legible ---------- */
+
+const SIMBOLO_OPERADOR: Record<OperadorNumerico, string> = {
+  gt: ">",
+  gte: "≥",
+  lt: "<",
+  lte: "≤",
+  eq: "=",
+  between: "entre",
+};
+
+export function describirCriterio(c: Criterio): string {
+  switch (c.kind) {
+    case "presente":
+      return `${c.biomarcador} medido`;
+    case "nivel":
+      return `${c.biomarcador} ${c.nivel}`;
+    case "valor":
+      if (c.operador === "between") {
+        return `${c.biomarcador} entre ${c.valor} y ${c.valorMax ?? c.valor}`;
+      }
+      return `${c.biomarcador} ${SIMBOLO_OPERADOR[c.operador]} ${c.valor}`;
+  }
+}
+
+export function describirGrupo(g: GrupoCriterios): string {
+  if (grupoEstaVacio(g)) return "sin criterios";
+  const partes = [
+    ...g.criterios.map(describirCriterio),
+    ...g.grupos.filter((h) => !grupoEstaVacio(h)).map((h) => `(${describirGrupo(h)})`),
+  ];
+  return partes.join(g.logica === "AND" ? " y " : " o ");
+}
+
+/* ---------- Edición inmutable del árbol ---------- */
+
+type Transformacion = (g: GrupoCriterios) => GrupoCriterios;
+
+/** Aplica `fn` al grupo con `grupoId`, devolviendo un árbol nuevo. */
+export function actualizarGrupo(
+  raiz: GrupoCriterios,
+  grupoId: string,
+  fn: Transformacion,
+): GrupoCriterios {
+  if (raiz.id === grupoId) return fn(raiz);
+  return {
+    ...raiz,
+    grupos: raiz.grupos.map((h) => actualizarGrupo(h, grupoId, fn)),
+  };
+}
+
+export function eliminarGrupo(raiz: GrupoCriterios, grupoId: string): GrupoCriterios {
+  return {
+    ...raiz,
+    grupos: raiz.grupos
+      .filter((h) => h.id !== grupoId)
+      .map((h) => eliminarGrupo(h, grupoId)),
+  };
+}
+
+export function contarCriterios(g: GrupoCriterios): number {
+  return g.criterios.length + g.grupos.reduce((acc, h) => acc + contarCriterios(h), 0);
 }
 
 /** FNV-1a de 32 bits, en base 36: id corto y estable para mostrar/comparar. */
