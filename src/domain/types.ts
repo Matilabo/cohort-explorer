@@ -111,3 +111,6 @@ export interface ConteoIcd10 {
   condicion: string;
   n: number;
 }
+
+/** Omit distributivo: conserva la unión discriminada al quitar `id`. */
+export type CriterioSinId = Criterio extends infer C ? (C extends Criterio ? Omit<C, "id"> : never) : never;
