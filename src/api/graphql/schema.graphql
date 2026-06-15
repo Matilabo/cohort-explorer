@@ -1,0 +1,147 @@
+"""
+Capa GraphQL propia sobre la salida del pipeline BioRAG.
+Los nombres de campo siguen el vocabulario del pipeline (español) para que
+un lector pueda mapear cada tipo a data.json / generar_reporte sin traducir.
+"""
+
+type Rango {
+  min: Float!
+  max: Float!
+}
+
+type Interpretacion {
+  condicion: String
+  icd10: String
+  mensaje: String!
+}
+
+type Interpretaciones {
+  bajo: Interpretacion!
+  alto: Interpretacion!
+}
+
+"Un biomarcador del catálogo del pipeline (una entrada de data.json)."
+type Biomarcador {
+  nombre: String!
+  unidad: String!
+  rango: Rango!
+  descripcion: String!
+  interpretacion: Interpretaciones!
+  "Resueltos contra el catálogo: los que no existen se omiten."
+  relacionados: [Biomarcador!]!
+}
+
+enum Nivel {
+  BAJO
+  NORMAL
+  ALTO
+}
+
+"Una lectura por paciente, tal como entra a generar_reporte."
+type Lectura {
+  biomarcador: Biomarcador!
+  valor: Float!
+  nivel: Nivel!
+}
+
+"Lo que devuelve RAGSystem.generar_reporte para un caso."
+type Reporte {
+  texto: String!
+  contextoUsado: String!
+  "Códigos ICD-10 que aparecen en el texto del reporte."
+  icd10Detectados: [String!]!
+}
+
+type Caso {
+  caseId: ID!
+  submitterId: String!
+  "project_id del GDC del que proviene el caso (p. ej. TCGA-BRCA)."
+  proyecto: String!
+  lecturas: [Lectura!]!
+  reporte: Reporte!
+}
+
+type ResumenBiomarcador {
+  biomarcador: Biomarcador!
+  n: Int!
+  media: Float
+  mediana: Float
+  desvio: Float
+  p25: Float
+  p75: Float
+  min: Float
+  max: Float
+  pctBajo: Float!
+  pctNormal: Float!
+  pctAlto: Float!
+}
+
+type ConteoIcd10 {
+  codigo: String!
+  condicion: String!
+  n: Int!
+}
+
+type Cohorte {
+  "Clave canónica de la definición; estable entre llamadas equivalentes."
+  clave: ID!
+  total: Int!
+  caseIds: [ID!]!
+  casos(limit: Int = 50, offset: Int = 0): [Caso!]!
+  "Un resumen por biomarcador del catálogo; n = 0 si nadie lo midió."
+  resumen(biomarcadores: [String!]): [ResumenBiomarcador!]!
+  icd10: [ConteoIcd10!]!
+  porProyecto: [ConteoProyecto!]!
+}
+
+type ConteoProyecto {
+  proyecto: String!
+  n: Int!
+}
+
+enum Logica {
+  AND
+  OR
+}
+
+enum Operador {
+  GT
+  GTE
+  LT
+  LTE
+  EQ
+  BETWEEN
+}
+
+"""
+Exactamente uno de `nivel`, `operador` o `presente` debe venir informado.
+Se valida en el resolver y se devuelve un error GraphQL si no.
+"""
+input CriterioInput {
+  biomarcador: String!
+  nivel: Nivel
+  operador: Operador
+  valor: Float
+  valorMax: Float
+  presente: Boolean
+}
+
+input GrupoInput {
+  logica: Logica!
+  criterios: [CriterioInput!] = []
+  grupos: [GrupoInput!] = []
+}
+
+input DefinicionCohorteInput {
+  "project_id del GDC; lista vacía = todos."
+  proyectos: [String!] = []
+  raiz: GrupoInput!
+}
+
+type Query {
+  biomarcadores: [Biomarcador!]!
+  biomarcador(nombre: String!): Biomarcador
+  caso(caseId: ID!): Caso
+  proyectos: [ConteoProyecto!]!
+  cohorte(definicion: DefinicionCohorteInput!): Cohorte!
+}
