@@ -8,7 +8,7 @@ import type {
 
 /**
  * Estadística descriptiva pura sobre la salida del pipeline.
- * Sin dependencias: se puede probar y reusar en cualquier capa.
+ * Sin dependencias: se comparte entre el servidor GraphQL, MSW y los tests.
  */
 
 export function media(xs: readonly number[]): number | null {

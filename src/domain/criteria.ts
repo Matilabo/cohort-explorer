@@ -11,7 +11,8 @@ import type {
 /**
  * Módulo puro de evaluación de criterios. No conoce React, red ni
  * almacenamiento: recibe casos y una definición, devuelve casos.
- * Vive en el dominio para poder reusarlo fuera de la interfaz.
+ * Lo usan tanto el servidor GraphQL (resolvers) como los handlers de MSW,
+ * por eso vive en el dominio y no en la capa de API.
  */
 
 let secuencia = 0;
