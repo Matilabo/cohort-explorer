@@ -1,7 +1,18 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./estilos.css";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Errores y reintentos se deciden por query; aquí solo el comportamiento global.
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 /** En modo local, el worker de MSW debe estar listo antes de la primera query. */
 async function prepararMocks(): Promise<void> {
@@ -15,7 +26,9 @@ function montar(): void {
   if (!raiz) throw new Error("No existe #root en el documento.");
   createRoot(raiz).render(
     <StrictMode>
-      <App />
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
     </StrictMode>,
   );
 }
