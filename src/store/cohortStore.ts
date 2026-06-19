@@ -17,6 +17,8 @@ import type { Criterio, CriterioSinId, DefinicionCohorte, Logica } from "@/domai
 
 interface EstadoCohortes {
   borrador: DefinicionCohorte;
+  /** Caso abierto en el panel de detalle (id del GDC). */
+  casoAbierto: string | null;
 
   setProyectos: (proyectos: string[]) => void;
   agregarCriterio: (grupoId: string, criterio: CriterioSinId) => void;
@@ -26,12 +28,15 @@ interface EstadoCohortes {
   cambiarLogica: (grupoId: string, logica: Logica) => void;
   quitarGrupo: (grupoId: string) => void;
   limpiarBorrador: () => void;
+
+  abrirCaso: (caseId: string | null) => void;
 }
 
 export const useCohortStore = create<EstadoCohortes>()(
   persist(
     (set) => ({
       borrador: definicionVacia(),
+      casoAbierto: null,
 
       setProyectos: (proyectos) => set((s) => ({ borrador: { ...s.borrador, proyectos } })),
 
@@ -93,9 +98,12 @@ export const useCohortStore = create<EstadoCohortes>()(
         })),
 
       limpiarBorrador: () => set({ borrador: definicionVacia() }),
+
+      abrirCaso: (caseId) => set({ casoAbierto: caseId }),
     }),
     {
       name: "cohort-explorer:v1",
+      // Solo persiste lo que tiene sentido recuperar mañana; el caso abierto no.
       partialize: (s) => ({ borrador: s.borrador }),
     },
   ),
