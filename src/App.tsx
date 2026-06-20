@@ -1,4 +1,5 @@
 import { CohortSummary } from "@/components/CohortSummary/CohortSummary";
+import { DialogoCaso } from "@/components/CohortSummary/DialogoCaso";
 import { CriteriaBuilder } from "@/components/CriteriaBuilder/CriteriaBuilder";
 import { useBiomarkerCatalog } from "@/hooks/useBiomarkerCatalog";
 import { useCohortQuery } from "@/hooks/useCohortQuery";
@@ -27,6 +28,7 @@ export default function App() {
           <CohortSummary resultado={resultado} />
         </div>
       </main>
+      <DialogoCaso />
     </div>
   );
 }
