@@ -1,6 +1,7 @@
 import { CohortSummary } from "@/components/CohortSummary/CohortSummary";
 import { DialogoCaso } from "@/components/CohortSummary/DialogoCaso";
 import { CriteriaBuilder } from "@/components/CriteriaBuilder/CriteriaBuilder";
+import { SavedCohorts } from "@/components/SavedCohorts/SavedCohorts";
 import { useBiomarkerCatalog } from "@/hooks/useBiomarkerCatalog";
 import { useCohortQuery } from "@/hooks/useCohortQuery";
 import { useCohortStore } from "@/store/cohortStore";
@@ -27,6 +28,9 @@ export default function App() {
         <div>
           <CohortSummary resultado={resultado} />
         </div>
+
+        {/* La vista de comparación todavía no existe. */}
+        <SavedCohorts onComparar={() => undefined} />
       </main>
       <DialogoCaso />
     </div>
