@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   clasificarNivel,
+  contarIcd10,
   cuantil,
   desvioMuestral,
   media,
   mediana,
   resumirBiomarcador,
-  contarIcd10,
+  solapamiento,
 } from "./stats";
 import type { BiomarkerDefinition, CasoPipeline } from "./types";
 
@@ -107,5 +108,13 @@ describe("contarIcd10", () => {
       { codigo: "E11.9", condicion: "Diabetes tipo 2", n: 1 },
       { codigo: "E16.2", condicion: "Hipoglucemia", n: 1 },
     ]);
+  });
+});
+
+describe("solapamiento (Jaccard)", () => {
+  it("calcula |A∩B| / |A∪B|", () => {
+    expect(solapamiento(new Set(["a", "b"]), new Set(["b", "c"]))).toBeCloseTo(1 / 3);
+    expect(solapamiento(new Set(["a"]), new Set(["a"]))).toBe(1);
+    expect(solapamiento(new Set(), new Set())).toBe(0);
   });
 });

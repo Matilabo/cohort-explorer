@@ -143,3 +143,15 @@ export function contarIcd10(
     .map(([codigo, { condicion, casos: ids }]) => ({ codigo, condicion, n: ids.size }))
     .sort((a, b) => b.n - a.n || a.codigo.localeCompare(b.codigo));
 }
+
+/**
+ * Índice de Jaccard entre dos conjuntos de ids. Sirve para decir cuánto se
+ * solapan dos cohortes en la vista de comparación.
+ */
+export function solapamiento(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  if (a.size === 0 && b.size === 0) return 0;
+  let interseccion = 0;
+  for (const x of a) if (b.has(x)) interseccion += 1;
+  const union = a.size + b.size - interseccion;
+  return union === 0 ? 0 : interseccion / union;
+}
