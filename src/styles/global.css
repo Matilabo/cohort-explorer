@@ -1,0 +1,837 @@
+/* Tokens. Paleta inspirada en la tinción H&E: hematoxilina (AND) y eosina (OR). */
+:root {
+  --fondo: #f6f4f8;
+  --superficie: #ffffff;
+  --superficie-2: #efecf4;
+  --tinta: #1e1b2e;
+  --tinta-suave: #5b566c; /* 6.3:1 sobre blanco */
+  --linea: #d9d4e3;
+  --linea-fuerte: #b9b2c8;
+
+  --hematoxilina: #4a3a8c; /* AND */
+  --hematoxilina-claro: #ece8f6;
+  --eosina: #b8326a; /* OR */
+  --eosina-claro: #fbe9f0;
+
+  --nivel-bajo: #2458a6;
+  --nivel-normal: #1a6e62;
+  --nivel-alto: #b0390a;
+  --nivel-bajo-claro: #e4edfb;
+  --nivel-normal-claro: #e1f2ef;
+  --nivel-alto-claro: #fde9e0;
+
+  --error: #9f1239;
+  --error-claro: #fde8ee;
+  --foco: #ffb400;
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --texto: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radio: 6px;
+  --radio-g: 10px;
+  --sombra: 0 1px 2px rgb(30 27 46 / 0.06), 0 4px 12px rgb(30 27 46 / 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--texto);
+  color: var(--tinta);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+/* Fondo: micrografías recoloreadas en hematoxilina/eosina (public/fondo.jpg),
+   fijo y con un velo claro encima para que los paneles conserven contraste. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(246 244 248 / 0.82), rgb(246 244 248 / 0.82)),
+    url("/fondo.jpg") center / cover no-repeat;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.2rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Foco visible siempre: anillo doble (tinta + ámbar) para superar 3:1
+   tanto sobre fondos claros como sobre botones oscuros. */
+:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--foco);
+  border-radius: var(--radio);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.oculto-visual {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Estructura ---------- */
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.cabecera {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie);
+  flex-wrap: wrap;
+}
+.cabecera__marca {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.cabecera__marca small {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--tinta-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cabecera__modo {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--tinta-suave);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cabecera__modo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nivel-normal);
+}
+.cabecera__modo--vivo::before {
+  background: var(--nivel-alto);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.tab {
+  border: 0;
+  background: transparent;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radio);
+  cursor: pointer;
+  color: var(--tinta-suave);
+  font-weight: 500;
+}
+.tab[aria-selected="true"] {
+  color: var(--hematoxilina);
+  background: var(--hematoxilina-claro);
+}
+.tab:hover:not([aria-selected="true"]) {
+  background: var(--superficie-2);
+}
+
+.principal {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr) minmax(240px, 300px);
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem 3rem;
+  align-items: start;
+}
+.principal--comparar {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Los ítems de grid nacen con min-width:auto: una tabla ancha agranda la
+   columna en vez de desbordar con scroll. min-width:0 devuelve el control. */
+.principal > * {
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .principal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-g);
+  box-shadow: var(--sombra);
+}
+.panel__cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem 0.6rem;
+}
+.panel__cuerpo {
+  padding: 0 1.1rem 1.1rem;
+  min-width: 0;
+}
+.panel__cuerpo > * {
+  min-width: 0;
+}
+.panel + .panel {
+  margin-top: 1.25rem;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--tinta-suave);
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radio);
+  border: 1px solid var(--linea-fuerte);
+  background: var(--superficie);
+  cursor: pointer;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--superficie-2);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn--primario {
+  background: var(--hematoxilina);
+  border-color: var(--hematoxilina);
+  color: #fff;
+}
+.btn--primario:hover:not(:disabled) {
+  background: #3c2f73;
+}
+.btn--sutil {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+  padding: 0.3rem 0.5rem;
+}
+.btn--sutil:hover:not(:disabled) {
+  color: var(--tinta);
+}
+.btn--peligro {
+  color: var(--error);
+}
+.btn--chico {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+}
+
+/* ---------- Campos ---------- */
+
+.campo {
+  display: grid;
+  gap: 0.25rem;
+}
+.campo > label,
+.campo > legend {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+.input,
+.select {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  min-width: 0;
+}
+.input[aria-invalid="true"],
+.select[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.ayuda-error {
+  color: var(--error);
+  font-size: 0.8rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--linea-fuerte);
+  background: var(--superficie);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.chip:has(input:checked) {
+  background: var(--hematoxilina);
+  border-color: var(--hematoxilina);
+  color: #fff;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--foco);
+}
+
+/* ---------- Constructor de criterios ---------- */
+
+.grupo {
+  border: 0;
+  margin: 0;
+  padding: 0.6rem 0 0.6rem 0.9rem;
+  border-left: 3px solid var(--hematoxilina);
+  background: var(--hematoxilina-claro);
+  border-radius: 0 var(--radio) var(--radio) 0;
+}
+.grupo--or {
+  border-left-color: var(--eosina);
+  background: var(--eosina-claro);
+}
+.grupo .grupo {
+  margin-top: 0.5rem;
+  margin-right: 0.6rem;
+}
+.grupo__cab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.6rem;
+  flex-wrap: wrap;
+}
+.grupo__cab legend {
+  padding: 0;
+  float: left; /* legend no se puede flexear; así se alinea con el resto */
+}
+.logica {
+  display: inline-flex;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--superficie);
+}
+.logica button {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: var(--tinta-suave);
+}
+.logica button[aria-pressed="true"] {
+  color: #fff;
+}
+.logica button[aria-pressed="true"][data-logica="AND"] {
+  background: var(--hematoxilina);
+}
+.logica button[aria-pressed="true"][data-logica="OR"] {
+  background: var(--eosina);
+}
+.grupo__acciones {
+  margin-left: auto;
+  display: flex;
+  gap: 0.25rem;
+}
+.criterios {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.criterio {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 0.45rem 0.55rem;
+  margin-right: 0.6rem;
+}
+.criterio__texto {
+  font-size: 0.92rem;
+}
+.criterio__texto strong {
+  font-weight: 500;
+}
+.grupo__vacio {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  margin: 0.4rem 0 0;
+  padding-right: 0.6rem;
+}
+
+.form-criterio {
+  margin: 0.6rem 0.6rem 0 0;
+  padding: 0.6rem;
+  background: var(--superficie);
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: var(--radio);
+  display: grid;
+  gap: 0.5rem;
+}
+.form-criterio__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.form-criterio__acciones {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.descripcion-cohorte {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+  padding: 0.6rem 0.75rem;
+  background: var(--superficie-2);
+  border-radius: var(--radio);
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Resumen ---------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+.kpi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kpi {
+  padding: 0.7rem 0.9rem;
+  background: var(--superficie-2);
+  border-radius: var(--radio);
+}
+.kpi__valor {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi__etiqueta {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: middle;
+}
+.tabla th {
+  font-weight: 500;
+  color: var(--tinta-suave);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tabla td.num,
+.tabla th.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tabla tbody tr:hover {
+  background: var(--fondo);
+}
+.tabla .fila-boton {
+  cursor: pointer;
+}
+.tabla-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  /* espacio para que el anillo de foco de los botones de la tabla no se recorte */
+  padding-block: 3px;
+}
+
+.tira {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+.tira--comparar {
+  height: 22px;
+}
+
+.nivel {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.nivel--bajo {
+  background: var(--nivel-bajo-claro);
+  color: var(--nivel-bajo);
+}
+.nivel--normal {
+  background: var(--nivel-normal-claro);
+  color: var(--nivel-normal);
+}
+.nivel--alto {
+  background: var(--nivel-alto-claro);
+  color: var(--nivel-alto);
+}
+
+.barra-niveles {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--superficie-2);
+  min-width: 80px;
+}
+.barra-niveles > span {
+  display: block;
+  height: 100%;
+}
+
+.lista-icd {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.lista-icd li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+.lista-icd .codigo {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--hematoxilina);
+}
+
+.dos-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 760px) {
+  .dos-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+dl.datos {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.9rem;
+}
+dl.datos dt {
+  color: var(--tinta-suave);
+}
+dl.datos dd {
+  margin: 0;
+}
+
+/* ---------- Estados ---------- */
+
+.estado {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radio);
+  display: grid;
+  gap: 0.5rem;
+}
+.estado--error {
+  background: var(--error-claro);
+  color: var(--error);
+  border: 1px solid #f1c2d0;
+}
+.estado--vacio {
+  background: var(--superficie-2);
+  color: var(--tinta-suave);
+  text-align: center;
+  padding: 2rem 1rem;
+}
+.estado__titulo {
+  font-weight: 600;
+}
+.estado--error .btn {
+  justify-self: start;
+  color: var(--error);
+  border-color: currentColor;
+}
+
+.esqueleto {
+  background: linear-gradient(90deg, var(--superficie-2) 25%, #e6e2ee 50%, var(--superficie-2) 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.3s ease-in-out infinite;
+  border-radius: var(--radio);
+  min-height: 1em;
+}
+@keyframes brillo {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.cargando-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--linea-fuerte);
+  border-top-color: var(--hematoxilina);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto,
+  .spinner {
+    animation: none;
+  }
+}
+
+/* ---------- Guardadas ---------- */
+
+.guardadas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.guardada {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  align-items: start;
+}
+.guardada__color {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-top: 0.45rem;
+}
+.guardada__nombre {
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+.guardada__desc {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--tinta-suave);
+  overflow-wrap: anywhere;
+}
+.guardada__acciones {
+  display: flex;
+  gap: 0.2rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+}
+.form-guardar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ---------- Comparación ---------- */
+
+.comparar-cab {
+  display: grid;
+  grid-template-columns: 11rem repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 0.5rem;
+}
+.col-cohorte {
+  border-top: 4px solid var(--color, var(--hematoxilina));
+  padding-top: 0.5rem;
+}
+.col-cohorte h3 {
+  font-size: 1.15rem;
+}
+.tabla-comparar th:first-child,
+.tabla-comparar td:first-child {
+  width: 11rem;
+  position: sticky;
+  left: 0;
+  background: var(--superficie);
+}
+.celda-comparar {
+  display: grid;
+  gap: 0.2rem;
+}
+.celda-comparar__num {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+.solapamientos {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+/* ---------- Diálogo ---------- */
+
+.dialogo {
+  border: 0;
+  border-radius: var(--radio-g);
+  padding: 0;
+  width: min(760px, 92vw);
+  max-height: 88vh;
+  box-shadow: 0 20px 60px rgb(30 27 46 / 0.25);
+}
+.dialogo::backdrop {
+  background: rgb(30 27 46 / 0.45);
+}
+.dialogo__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem 1.25rem 0.5rem;
+  gap: 1rem;
+}
+.dialogo__cuerpo {
+  padding: 0 1.25rem 1.25rem;
+  overflow: auto;
+  max-height: calc(88vh - 4rem);
+}
+.reporte {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  background: var(--superficie-2);
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio);
+  line-height: 1.55;
+}
+details summary {
+  cursor: pointer;
+  color: var(--tinta-suave);
+  font-size: 0.85rem;
+}
