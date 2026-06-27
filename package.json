@@ -1,8 +1,9 @@
 {
   "name": "cohort-explorer",
   "private": true,
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Explorador de cohortes por criterios de biomarcadores sobre la salida del pipeline BioRAG y metadatos públicos del GDC.",
   "scripts": {
     "dev": "vite",
     "dev:live": "VITE_USE_MOCKS=false vite",
