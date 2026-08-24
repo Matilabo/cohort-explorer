@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { solicitar } from "@/api/transporte";
 
 /**
  * Cliente REST para el GDC (api.gdc.cancer.gov). Datos abiertos, sin auth.
@@ -81,7 +82,7 @@ const CAMPOS_CASO = [
 async function postGdc<T>(ruta: string, body: unknown, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${GDC_BASE_URL}${ruta}`, {
+    res = await solicitar(`${GDC_BASE_URL}${ruta}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
