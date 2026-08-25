@@ -16,7 +16,10 @@ const VISTAS: Array<{ id: Vista; etiqueta: string }> = [
   { id: "comparar", etiqueta: "Comparar" },
 ];
 
-const USANDO_MOCKS = import.meta.env.VITE_USE_MOCKS !== "false";
+const ESTATICO = import.meta.env.VITE_STATIC === "true";
+const USANDO_MOCKS = !ESTATICO && import.meta.env.VITE_USE_MOCKS !== "false";
+const SIN_RED = ESTATICO || USANDO_MOCKS;
+const ETIQUETA_MODO = ESTATICO ? "demo estática" : USANDO_MOCKS ? "datos locales (MSW)" : "GDC en vivo";
 
 export default function App() {
   const [vista, setVista] = useState<Vista>("explorar");
@@ -62,7 +65,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <span className={`cabecera__modo${USANDO_MOCKS ? "" : " cabecera__modo--vivo"}`}>{USANDO_MOCKS ? "datos locales (MSW)" : "GDC en vivo"}</span>
+        <span className={`cabecera__modo${SIN_RED ? "" : " cabecera__modo--vivo"}`}>{ETIQUETA_MODO}</span>
       </header>
 
       <main id={`${tabsId}-panel-${vista}`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${vista}`} className={`principal${vista === "comparar" ? " principal--comparar" : ""}`}>

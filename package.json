@@ -8,6 +8,7 @@
     "dev": "vite",
     "dev:live": "VITE_USE_MOCKS=false vite",
     "build": "npm run lint && tsc --noEmit -p tsconfig.json && vite build",
+    "build:static": "VITE_STATIC=true VITE_GRAPHQL_URL=/graphql VITE_GDC_URL=/gdc vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
