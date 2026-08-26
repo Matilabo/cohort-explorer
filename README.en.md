@@ -15,6 +15,27 @@ npm test             # vitest: domain logic and schema/resolver integration
 npm run lint         # eslint: no console, no floating promises, hooks, jsx-a11y
 ```
 
+## Static demo (GitHub Pages)
+
+This branch (`static-demo`) adds a third way to run the app, meant for static hosting: no server, no service worker, no network.
+
+```bash
+npm run build:static   # dist/ ready to publish on any static host
+```
+
+What changes compared to `main`:
+
+| | `main` (MSW) | `static-demo` (`VITE_STATIC=true`) |
+|---|---|---|
+| Asset paths | absolute (`/assets/…`) | relative (`./assets/…`), serves under any subpath |
+| Interception | MSW service worker | in-memory transport, same tab |
+| GraphQL endpoint | `http://localhost:4000/graphql` | `/graphql`, resolved without network |
+| GDC | `https://api.gdc.cancer.gov` | `/gdc`, resolved from the fixtures |
+
+What does **not** change: the schema, the resolvers, the domain, the hooks and the components are the same. `src/api/transporte.ts` is the only switching point; `src/api/static/transporteLocal.ts` answers the same requests as the MSW handlers, running the SAME Yoga.
+
+The `.github/workflows/pages.yml` workflow runs lint, typecheck and tests, then publishes `dist/`. To enable it: **Settings → Pages → Source: GitHub Actions**.
+
 ## Why this project exists
 
 BioRAG ([`ragbiomarker`](https://doi.org/10.5281/zenodo.18989102)) answers one question for one patient. The input is a list of `{nombre_biomarcador, valor_biomarcador, nivel_biomarcador}`. The output is `{report, context_used}`.
