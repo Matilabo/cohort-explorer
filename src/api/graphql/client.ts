@@ -1,3 +1,5 @@
+import { solicitar } from "@/api/transporte";
+
 /**
  * Cliente GraphQL mínimo sobre fetch. No necesitamos Apollo/urql: la caché
  * y el estado de servidor los maneja TanStack Query; aquí solo transportamos.
@@ -32,7 +34,7 @@ export async function consultar<T>(
 ): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(GRAPHQL_URL, {
+    res = await solicitar(GRAPHQL_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query, variables }),

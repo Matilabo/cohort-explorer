@@ -15,6 +15,29 @@ npm test             # vitest: lógica de dominio e integración esquema/resolve
 npm run lint         # eslint: sin console, sin promesas sueltas, hooks, jsx-a11y
 ```
 
+## Demo estática (GitHub Pages)
+
+Además de MSW y del GDC real, la app tiene una tercera forma de correr, pensada para hosting estático: sin servidor, sin service worker y sin salir a la red.
+
+```bash
+npm run build:static   # dist/ listo para publicar en cualquier host estático
+```
+
+Qué cambia respecto del build normal:
+
+| | build normal (MSW) | build estática (`VITE_STATIC=true`) |
+|---|---|---|
+| Rutas de assets | absolutas (`/assets/…`) | relativas (`./assets/…`), sirve en cualquier subruta |
+| Intercepción | service worker de MSW | transporte en memoria, en la misma pestaña |
+| Endpoint GraphQL | `http://localhost:4000/graphql` | `/graphql`, resuelto sin red |
+| GDC | `https://api.gdc.cancer.gov` | `/gdc`, resuelto desde los fixtures |
+
+Lo que **no** cambia: el esquema, los resolvers, el dominio, los hooks y los componentes son los mismos. `src/api/transporte.ts` es el único punto de conmutación; `src/api/static/transporteLocal.ts` responde las mismas peticiones que los handlers de MSW, ejecutando el MISMO Yoga.
+
+El build estático tampoco copia `mockServiceWorker.js` a `dist/`: no lo registra nadie.
+
+El workflow `.github/workflows/pages.yml` corre lint, typecheck y tests en cada push a `main`, y publica `dist/`. Requiere **Settings → Pages → Source: GitHub Actions**.
+
 ## Por qué existe este proyecto
 
 BioRAG ([`ragbiomarker`](https://doi.org/10.5281/zenodo.18989102)) responde una pregunta para un paciente. La entrada es una lista de `{nombre_biomarcador, valor_biomarcador, nivel_biomarcador}`. La salida es `{report, context_used}`.
