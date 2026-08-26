@@ -17,15 +17,15 @@ npm run lint         # eslint: no console, no floating promises, hooks, jsx-a11y
 
 ## Static demo (GitHub Pages)
 
-This branch (`static-demo`) adds a third way to run the app, meant for static hosting: no server, no service worker, no network.
+Besides MSW and the real GDC, the app has a third way to run, meant for static hosting: no server, no service worker, no network.
 
 ```bash
 npm run build:static   # dist/ ready to publish on any static host
 ```
 
-What changes compared to `main`:
+What changes compared to the normal build:
 
-| | `main` (MSW) | `static-demo` (`VITE_STATIC=true`) |
+| | build normal (MSW) | build estática (`VITE_STATIC=true`) |
 |---|---|---|
 | Asset paths | absolute (`/assets/…`) | relative (`./assets/…`), serves under any subpath |
 | Interception | MSW service worker | in-memory transport, same tab |
@@ -34,7 +34,9 @@ What changes compared to `main`:
 
 What does **not** change: the schema, the resolvers, the domain, the hooks and the components are the same. `src/api/transporte.ts` is the only switching point; `src/api/static/transporteLocal.ts` answers the same requests as the MSW handlers, running the SAME Yoga.
 
-The `.github/workflows/pages.yml` workflow runs lint, typecheck and tests, then publishes `dist/`. To enable it: **Settings → Pages → Source: GitHub Actions**.
+The static build also skips copying `mockServiceWorker.js` into `dist/`: nothing registers it.
+
+The `.github/workflows/pages.yml` workflow runs lint, typecheck and tests on every push to `main`, then publishes `dist/`. It requires **Settings → Pages → Source: GitHub Actions**.
 
 ## Why this project exists
 

@@ -1,7 +1,7 @@
 name: Pages
 on:
   push:
-    branches: [static-demo]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
